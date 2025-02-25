@@ -28,13 +28,25 @@ Setup con db connection a SQLite con modelos de Alumo, Grupo, Curso, Materia par
 ## Setup
 El entorno virtual y las dependencias son manejadas usando [uv](https://docs.astral.sh/uv/)
 
-1. Instalar dependencias
+1. Setup pyenv
 ```
-uv sync
+pyenv local 3.13.2
+```
+
+2. Create venv
+
+```
+pyenv exec python -m venv .venv
+source .venv/bin/activate
+```
+
+3. Install dependencies
+```
+pip install -r requirements.txt
 ```
 
 ## Correr servidor
 ```
-uv run fastapi dev main.py
+fastapi dev main.py
 ```
->>>>>>> e8cef15 (Basic structure)
+
