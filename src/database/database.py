@@ -3,55 +3,43 @@ from sqlmodel import Session, select
 
 from src.models.alumno import Alumno, AlumnoUpsert
 
+
 class Database:
-    def __init__(self, engine):
-        self.engine = engine
-
-    def session(self):
-        with Session(self.engine) as session:
-            return session
-
-    def cargar_alumnos(self, alumnos: list[Alumno]):
-        session = self.session()
+    def cargar_alumnos(self, session: Session, alumnos: list[Alumno]):
         session.add_all(alumnos)
         session.commit()
-    
-    def list(self) -> list[Alumno]:
-        session = self.session()
+
+    def list(self, session: Session) -> list[Alumno]:
         query = select(Alumno)
         alumnos = session.exec(query).all()
         return alumnos
-    
-    def add(self, alumno_a_crear: AlumnoUpsert) -> Alumno:
-        with Session(self.engine) as session:
-            alumno = Alumno(**alumno_a_crear.model_dump())
-            session.add(alumno)
-            session.commit()
-            session.refresh(alumno)
-            return alumno
 
-    def find(self, padron: int) -> Alumno:
-        with Session(self.engine) as session:
-            alumno = session.exec(select(Alumno).where(Alumno.padron == padron)).first()
+    def add(self, session: Session, alumno_a_crear: AlumnoUpsert) -> Alumno:
+        alumno = Alumno(**alumno_a_crear.model_dump())
+        session.add(alumno)
+        session.commit()
+        session.refresh(alumno)
+        return alumno
 
-            if alumno:
-                return alumno
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Alumno not found")
-            
-    def delete(self, padron: int) -> Alumno:
-        with Session(self.engine) as session:
-            alumno = self.find(padron)
-            session.delete(alumno)
-            session.commit()
-            return alumno
-    
-    def update(self, padron: int, nuevo_alumno: AlumnoUpsert) -> Alumno:
-        with Session(self.engine) as session:
-            alumno = self.find(padron)
-            update_dict = nuevo_alumno.model_dump(exclude_unset=True)
-            alumno.sqlmodel_update(update_dict)
+    def find(self, session: Session, padron: int) -> Alumno:
+        alumno = session.exec(select(Alumno).where(Alumno.padron == padron)).first()
 
-            session.add(alumno)
-            session.commit()
-            session.refresh(alumno)
+        if alumno:
             return alumno
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Alumno not found")
+
+    def delete(self, session: Session, padron: int) -> Alumno:
+        alumno = self.find(session, padron)
+        session.delete(alumno)
+        session.commit()
+        return alumno
+
+    def update(self, session: Session, padron: int, nuevo_alumno: AlumnoUpsert) -> Alumno:
+        alumno = self.find(session, padron)
+        update_dict = nuevo_alumno.model_dump(exclude_unset=True)
+        alumno.sqlmodel_update(update_dict)
+
+        session.add(alumno)
+        session.commit()
+        session.refresh(alumno)
+        return alumno

@@ -1,95 +1,106 @@
-import pytest
-from sqlmodel import SQLModel, StaticPool, create_engine
+from typing import Generator
 
-from src.models.alumno import Alumno, AlumnoUpsert
+import pytest
+from sqlmodel import Session, SQLModel, StaticPool, create_engine
+
 from src.database.database import Database
+from src.models.alumno import Alumno, AlumnoUpsert
+
 
 @pytest.fixture()
 def engine():
-    engine = create_engine(
-        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
-    )
+    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     SQLModel.metadata.create_all(engine)
     return engine
 
-@pytest.fixture
-def db(engine):
-    return Database(engine)
 
-juan_upsert = AlumnoUpsert(nombre= "Juan", apellido= "Perez", edad= 20)
-manuelin_upsert = AlumnoUpsert(nombre= "Manuelin", apellido= "Equis", edad= 21)
+@pytest.fixture
+def session(engine) -> Generator[Session, None, None]:
+    with Session(engine) as session:
+        yield session
+
+
+@pytest.fixture
+def db():
+    return Database()
+
+
+juan_upsert = AlumnoUpsert(nombre="Juan", apellido="Perez", edad=20)
+manuelin_upsert = AlumnoUpsert(nombre="Manuelin", apellido="Equis", edad=21)
+
 
 class TestDatabase:
-    def test_add(self, db):
-        juan = db.add(juan_upsert)
+    def test_add(self, session, db):
+        juan = db.add(session, juan_upsert)
 
         assert juan.padron == 1
-        assert db.list() == [juan]
+        assert db.list(session) == [juan]
 
-    def test_add_autoincrementa_padron(self, db):
-        db.add(juan_upsert)
-        db.add(manuelin_upsert)
-        db.add(AlumnoUpsert(nombre= "Fake", apellido= "Alumno", edad= 50))
+    def test_add_autoincrementa_padron(self, session, db):
+        db.add(session, juan_upsert)
+        db.add(session, manuelin_upsert)
+        db.add(session, AlumnoUpsert(nombre="Fake", apellido="Alumno", edad=50))
 
-        assert [a.padron for a in db.list()] == [1, 2, 3]
-        
-    def test_list_vacio(self, db: Database):
-        assert db.list() == []
+        assert [a.padron for a in db.list(session)] == [1, 2, 3]
 
-    def test_list_no_vacio(self, db: Database):
+    def test_list_vacio(self, session, db: Database):
+        assert db.list(session) == []
+
+    def test_list_no_vacio(self, session, db: Database):
         al1 = Alumno(nombre="Nombre1", apellido="Apellido1", edad=100)
         al2 = Alumno(nombre="Nombre2", apellido="Apellido2", edad=99)
-        al1 = db.add(al1)
-        al2 = db.add(al2)
+        al1 = db.add(session, al1)
+        al2 = db.add(session, al2)
 
-        resultado = db.list()
+        resultado = db.list(session)
 
         assert len(resultado) == 2
         assert resultado == [al1, al2]
 
-    def test_find_valido(self, db):
-        db.add(juan_upsert)
-        manuelin = db.add(manuelin_upsert)
+    def test_find_valido(self, session, db):
+        db.add(session, juan_upsert)
+        manuelin = db.add(session, manuelin_upsert)
 
-        assert db.find(2) == manuelin
+        assert db.find(session, 2) == manuelin
 
-    def test_find_no_existente(self, db):
-        db.add(juan_upsert)
+    def test_find_no_existente(self, session, db):
+        db.add(session, juan_upsert)
 
         try:
-            db.find(3)
+            db.find(session, 3)
             assert False
         except Exception as e:
             assert str(e) == "404: Alumno not found"
-    
-    def test_delete_valido(self, db):
-        juan = db.add(juan_upsert)
-        manuelin = db.add(manuelin_upsert)
 
-        borrado = db.delete(2)
+    def test_delete_valido(self, session, db):
+        juan = db.add(session, juan_upsert)
+        manuelin = db.add(session, manuelin_upsert)
+
+        borrado = db.delete(session, 2)
         assert borrado == manuelin
-        assert db.list() == [juan]
+        assert db.list(session) == [juan]
 
-    def test_delete_no_existente(self, db):
-        db.add(juan_upsert)
+    def test_delete_no_existente(self, session, db):
+        db.add(session, juan_upsert)
 
         try:
-            db.delete(2)
+            db.delete(session, 2)
             assert False
         except Exception as e:
             assert str(e) == "404: Alumno not found"
-    
-    def test_update_valido(self, db):
-        db.add(juan_upsert)
-        db.add(manuelin_upsert)
 
-        assert db.update(2, AlumnoUpsert(nombre= "Manuelin", apellido= "Equis", edad= 22)) == Alumno(padron=2, nombre= "Manuelin", apellido= "Equis", edad= 22)
+    def test_update_valido(self, session, db):
+        db.add(session, juan_upsert)
+        db.add(session, manuelin_upsert)
 
-    def test_update_no_existente(self, db):
-        db.add(juan_upsert)
+        manuelin_update = db.update(session, 2, AlumnoUpsert(nombre="Manuelin", apellido="Equis", edad=22))
+        assert manuelin_update == Alumno(padron=2, nombre="Manuelin", apellido="Equis", edad=22)
+
+    def test_update_no_existente(self, session, db):
+        db.add(session, juan_upsert)
 
         try:
-            db.update(2, AlumnoUpsert(nombre= "Manuelin", apellido= "Equis", edad= 22))
+            db.update(session, 2, AlumnoUpsert(nombre="Manuelin", apellido="Equis", edad=22))
             assert False
         except Exception as e:
             assert str(e) == "404: Alumno not found"
