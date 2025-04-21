@@ -3,11 +3,11 @@ from unittest.mock import MagicMock
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
-from src.database.database import Database
-from src.dependencies.database import get_database
-from src.dependencies.sqlmodel import get_session
-from src.main import app
-from src.models.alumno import Alumno
+from database.database import Database
+from dependencies.database import get_database
+from dependencies.sqlmodel import get_session
+from main import app
+from models.alumno import Alumno
 
 client = TestClient(app)
 

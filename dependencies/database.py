@@ -2,7 +2,7 @@ from typing import Annotated
 
 from fastapi import Depends
 
-from src.database.database import Database
+from database.database import Database
 
 __database_instance = None
 

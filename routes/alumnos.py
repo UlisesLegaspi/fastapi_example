@@ -1,8 +1,8 @@
 from fastapi import APIRouter, status
 
-from src.dependencies.database import DatabaseDep
-from src.dependencies.sqlmodel import SessionDep
-from src.models.alumno import Alumno, AlumnoUpsert, Error
+from dependencies.database import DatabaseDep
+from dependencies.sqlmodel import SessionDep
+from models.alumno import Alumno, AlumnoUpsert, Error
 
 router = APIRouter()
 

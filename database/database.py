@@ -1,7 +1,7 @@
 from fastapi import HTTPException, status
 from sqlmodel import Session, select
 
-from src.models.alumno import Alumno, AlumnoUpsert
+from models.alumno import Alumno, AlumnoUpsert
 
 
 class Database:
