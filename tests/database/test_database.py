@@ -44,10 +44,10 @@ class TestDatabase:
 
         assert [a.padron for a in db.list(session)] == [1, 2, 3]
 
-    def test_list_vacio(self, session, db: Database):
+    def test_list_vacio(self, session, db):
         assert db.list(session) == []
 
-    def test_list_no_vacio(self, session, db: Database):
+    def test_list_no_vacio(self, session, db):
         al1 = Alumno(nombre="Nombre1", apellido="Apellido1", edad=100)
         al2 = Alumno(nombre="Nombre2", apellido="Apellido2", edad=99)
         al1 = db.add(session, al1)
