@@ -8,8 +8,8 @@ router = APIRouter()
 
 
 @router.get("/")
-def list(session: SessionDep, db: DatabaseDep) -> list[Alumno]:
-    return db.list(session)
+def list(session: SessionDep, db: DatabaseDep, limit: int | None = None, offset: int | None) -> list[Alumno]:
+    return db.list(session, limit, offset)
 
 
 @router.get("/{padron}", responses={status.HTTP_404_NOT_FOUND: {"model": Error}})
@@ -32,10 +32,4 @@ def update(session: SessionDep, db: DatabaseDep, padron: int, alumno_actualizado
 @router.delete("/{padron}", responses={status.HTTP_404_NOT_FOUND: {"model": Error}})
 def delete(session: SessionDep, db: DatabaseDep, padron: int) -> Alumno:
     alumno = db.delete(session, padron)
-    return alumno
-
-
-@router.put("/{padron}/cargar_nota", responses={status.HTTP_404_NOT_FOUND: {"model": Error}})
-def cargar_nota(session: SessionDep, db: DatabaseDep, padron: int, nota: int) -> Alumno:
-    alumno = db.cargar_nota(session, padron, nota)
     return alumno

@@ -3,14 +3,20 @@ from sqlmodel import Session, select
 
 from models.alumno import Alumno, AlumnoUpsert
 
+default_limit = 10
+
 
 class Database:
     def cargar_alumnos(self, session: Session, alumnos: list[Alumno]):
         session.add_all(alumnos)
         session.commit()
 
-    def list(self, session: Session) -> list[Alumno]:
-        query = select(Alumno)
+    def list(self, session: Session, limit: int, offset: int) -> list[Alumno]:
+        if not limit:
+            limit = default_limit
+        if not offset:
+            offset = 0
+        query = select(Alumno).limit(limit).offset(offset)
         alumnos = session.exec(query).all()
         return alumnos
 
