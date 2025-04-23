@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from dependencies import init_dep
+from dependencies.dependencies import init_dep
 from routes.routes import api_router
 from seed import seed
 

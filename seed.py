@@ -2,8 +2,8 @@ import csv
 import os
 import random
 
-from dependencies import get_database
-from models import Alumno
+from dependencies.dependencies import get_database
+from models.models import Alumno
 
 src_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "."))
 

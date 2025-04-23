@@ -3,9 +3,9 @@ from unittest.mock import MagicMock
 from fastapi.testclient import TestClient
 
 from database.database import Database
-from dependencies import get_database
+from dependencies.dependencies import get_database
 from main import app
-from models import Alumno
+from models.models import Alumno
 
 client = TestClient(app)
 
