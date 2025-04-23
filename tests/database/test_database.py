@@ -32,7 +32,7 @@ class TestDatabase:
     def test_add_autoincrementa_padron(self, db):
         db.add(juan_upsert)
         db.add(manuelin_upsert)
-        db.add(AlumnoUpsert(nombre="Fake", apellido="Alumno", edad=50))
+        db.add(AlumnoUpsert(nombre="Fake".lower(), apellido="Alumno", edad=50))
 
         assert [a.padron for a in db.list()] == [1, 2, 3]
 

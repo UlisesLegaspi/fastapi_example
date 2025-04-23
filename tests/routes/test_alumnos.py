@@ -9,14 +9,19 @@ from models.models import Alumno
 
 client = TestClient(app)
 
-mock_repo = MagicMock(Database)
-app.dependency_overrides[get_database] = lambda: mock_repo
+mock_db = MagicMock(Database)
+app.dependency_overrides[get_database] = lambda: mock_db
+
+
+juanp = Alumno(padron=1, nombre="Juan", apellido="Perez", edad=20)
+mariap = Alumno(padron=2, nombre="Maria", apellido="Lopez", edad=22)
+juanp_data = {"nombre": "Juan", "apellido": "Perez", "edad": 20}
 
 
 def test_get_alumnos():
-    mock_repo.list.return_value = [
-        Alumno(padron=1, nombre="Juan", apellido="Perez", edad=20),
-        Alumno(padron=2, nombre="Maria", apellido="Lopez", edad=22),
+    mock_db.list.return_value = [
+        juanp,
+        mariap,
     ]
 
     response = client.get(
@@ -29,7 +34,7 @@ def test_get_alumnos():
 
 
 def test_get_alumno():
-    mock_repo.find.return_value = Alumno(padron=1, nombre="Juan", apellido="Perez", edad=20)
+    mock_db.find.return_value = juanp
 
     response = client.get(
         "/alumnos/1",
@@ -44,35 +49,33 @@ def test_get_alumno():
 
 
 def test_create_alumno():
-    mock_repo.add.return_value = Alumno(padron=1, nombre="Test", apellido="Apellido", edad=19)
+    mock_db.add.return_value = juanp
 
-    data = {"nombre": "Test", "apellido": "Apellido", "edad": 19}
-    response = client.post("/alumnos/", json=data)
+    response = client.post("/alumnos/", json=juanp_data)
 
     assert response.status_code == 201
     content = response.json()
-    assert content["nombre"] == "Test"
-    assert content["apellido"] == "Apellido"
-    assert content["edad"] == 19
     assert content["padron"] == 1
+    assert content["nombre"] == "Juan"
+    assert content["apellido"] == "Perez"
+    assert content["edad"] == 20
 
 
 def test_update_alumno():
-    mock_repo.update.return_value = Alumno(padron=1, nombre="Test", apellido="Apellido", edad=19)
+    mock_db.update.return_value = juanp
 
-    data = {"nombre": "Test", "apellido": "Apellido", "edad": 19}
-    response = client.put("/alumnos/1", json=data)
+    response = client.put("/alumnos/1", json=juanp_data)
 
     assert response.status_code == 200
     content = response.json()
-    assert content["nombre"] == "Test"
-    assert content["apellido"] == "Apellido"
-    assert content["edad"] == 19
     assert content["padron"] == 1
+    assert content["nombre"] == "Juan"
+    assert content["apellido"] == "Perez"
+    assert content["edad"] == 20
 
 
 def test_delete_alumno():
-    mock_repo.delete.return_value = Alumno(padron=1, nombre="Test", apellido="Apellido", edad=19)
+    mock_db.delete.return_value = juanp
 
     response = client.delete(
         "/alumnos/1",
@@ -80,7 +83,7 @@ def test_delete_alumno():
 
     assert response.status_code == 200
     content = response.json()
-    assert content["nombre"] == "Test"
-    assert content["apellido"] == "Apellido"
-    assert content["edad"] == 19
     assert content["padron"] == 1
+    assert content["nombre"] == "Juan"
+    assert content["apellido"] == "Perez"
+    assert content["edad"] == 20
