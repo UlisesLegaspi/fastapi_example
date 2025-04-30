@@ -2,14 +2,14 @@ from unittest.mock import MagicMock
 
 from fastapi.testclient import TestClient
 
-from database.database import Database
+from database.alumno import DBAlumnos
 from dependencies.dependencies import get_database
 from main import app
-from models.models import Alumno
+from models.alumno import Alumno
 
 client = TestClient(app)
 
-mock_db = MagicMock(Database)
+mock_db = MagicMock(DBAlumnos)
 app.dependency_overrides[get_database] = lambda: mock_db
 
 

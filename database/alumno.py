@@ -1,10 +1,10 @@
 from fastapi import HTTPException, status
 
 
-from models.models import Alumno, AlumnoUpsert
+from models.alumno import Alumno, AlumnoUpsert
 
 
-class Database:
+class DBAlumnos:
     def __init__(self):
         self.alumnos = []
 

@@ -1,8 +1,8 @@
 from fastapi import HTTPException
 import pytest
 
-from database.database import Database
-from models.models import Alumno, AlumnoUpsert
+from database.alumno import DBAlumnos
+from models.alumno import Alumno, AlumnoUpsert
 
 juan = Alumno(padron=1, nombre="Juan", apellido="Perez", edad=20)
 juan_upsert = AlumnoUpsert(nombre="Juan", apellido="Perez", edad=20)
@@ -12,7 +12,7 @@ manuelin_upsert = AlumnoUpsert(nombre="Manuelin", apellido="Equis", edad=21)
 
 @pytest.fixture
 def db():
-    return Database()
+    return DBAlumnos()
 
 
 class TestDatabase:
