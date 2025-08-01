@@ -1,16 +1,21 @@
+from fastapi.testclient import TestClient
 from unittest.mock import MagicMock
 
-from fastapi.testclient import TestClient
+import pytest
 
 from database.alumno import DBAlumnos
-from dependencies.dependencies import get_database
+from dependencies.dependencies import get_database_alumnos
 from main import app
 from models.alumno import Alumno
 
-client = TestClient(app)
+
+@pytest.fixture
+def client():
+    return TestClient(app)
+
 
 mock_db = MagicMock(DBAlumnos)
-app.dependency_overrides[get_database] = lambda: mock_db
+app.dependency_overrides[get_database_alumnos] = lambda: mock_db
 
 
 juanp = Alumno(padron=1, nombre="Juan", apellido="Perez", edad=20)
@@ -18,7 +23,7 @@ mariap = Alumno(padron=2, nombre="Maria", apellido="Lopez", edad=22)
 juanp_data = {"nombre": "Juan", "apellido": "Perez", "edad": 20}
 
 
-def test_get_alumnos():
+def test_list(client):
     mock_db.list.return_value = [
         juanp,
         mariap,
@@ -33,7 +38,7 @@ def test_get_alumnos():
     assert len(content) == 2
 
 
-def test_get_alumno():
+def test_show(client):
     mock_db.find.return_value = juanp
 
     response = client.get(
@@ -48,7 +53,7 @@ def test_get_alumno():
     assert content["edad"] == 20
 
 
-def test_create_alumno():
+def test_create(client):
     mock_db.add.return_value = juanp
 
     response = client.post("/alumnos/", json=juanp_data)
@@ -61,7 +66,7 @@ def test_create_alumno():
     assert content["edad"] == 20
 
 
-def test_update_alumno():
+def test_update(client):
     mock_db.update.return_value = juanp
 
     response = client.put("/alumnos/1", json=juanp_data)
@@ -74,7 +79,7 @@ def test_update_alumno():
     assert content["edad"] == 20
 
 
-def test_delete_alumno():
+def test_delete(client):
     mock_db.delete.return_value = juanp
 
     response = client.delete(

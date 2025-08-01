@@ -15,7 +15,7 @@ def db():
     return DBAlumnos()
 
 
-class TestDatabase:
+class TestDBAlumno:
     def test_list_vacio(self, db):
         assert db.list() == []
 

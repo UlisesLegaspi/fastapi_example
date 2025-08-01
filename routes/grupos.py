@@ -13,6 +13,6 @@ def list(db: DBGruposDep) -> list[GrupoBase]:
     return db.list()
 
 
-@router.get("/{padron}", responses={status.HTTP_404_NOT_FOUND: {"model": Error}})
-def show(db: DBGruposDep, padron: int) -> GrupoFull:
-    return db.find(padron)
+@router.get("/{id}", responses={status.HTTP_404_NOT_FOUND: {"model": Error}})
+def show(db: DBGruposDep, id: int) -> GrupoFull:
+    return db.find(id)

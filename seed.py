@@ -2,7 +2,7 @@ import csv
 import os
 import random
 
-from dependencies.dependencies import get_database
+from dependencies.dependencies import get_database_alumnos, get_database_grupos
 from models.alumno import Alumno
 from models.grupo import Grupo
 
@@ -28,7 +28,7 @@ def cargar_alumnos(path):
                     edad=random.randint(18, 35),
                 )
             )
-    get_database().cargar_alumnos(sorted(alumnos, key=lambda x: x.padron))
+    get_database_alumnos().cargar_alumnos(sorted(alumnos, key=lambda x: x.padron))
 
 
 def cargar_grupos(path):
@@ -42,7 +42,7 @@ def cargar_grupos(path):
                     nota=int(linea["Nota"]),
                 )
             )
-    get_database().cargar_grupos(sorted(grupos, key=lambda x: x.nombre))
+    get_database_grupos().cargar_grupos(sorted(grupos, key=lambda x: x.nombre))
 
 
 def cargar_alumnos_grupos_relacion(path):
@@ -50,8 +50,6 @@ def cargar_alumnos_grupos_relacion(path):
         csvFile = csv.DictReader(f, delimiter=";")
         for linea in csvFile:
             padron = int(linea["Padron"])
-            grup_id = int(linea["Grupo"])
-            alumno = get_database().find(padron)
-            grupo = get_database().find(grup_id)
-            alumno.grupos.append(grupo)
-            grupo.integrantes.append(alumno)
+            grupo_id = int(linea["GrupoId"])
+            alumno = get_database_alumnos().find(padron)
+            get_database_grupos().agregar_integrante(grupo_id, alumno)

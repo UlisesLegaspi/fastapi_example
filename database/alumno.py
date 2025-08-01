@@ -1,6 +1,5 @@
 from fastapi import HTTPException, status
 
-
 from models.alumno import Alumno, AlumnoUpsert
 
 
@@ -25,25 +24,25 @@ class DBAlumnos:
         self.alumnos.append(alumno)
         return alumno
 
-    def find(self, padron) -> Alumno:
+    def find(self, padron: int) -> Alumno:
         for alumno in self.alumnos:
             if alumno.padron == padron:
                 return alumno
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Alumno not found")
 
-    def delete(self, padron) -> Alumno:
+    def delete(self, padron: int) -> Alumno:
         alumno = self.find(padron)
         self.alumnos.remove(alumno)
         return alumno
 
-    def update(self, padron, nuevo_alumno: AlumnoUpsert) -> Alumno:
+    def update(self, padron: int, nuevo_alumno: AlumnoUpsert) -> Alumno:
         alumno = self.find(padron)
         alumno.nombre = nuevo_alumno.nombre
         alumno.apellido = nuevo_alumno.apellido
         alumno.edad = nuevo_alumno.edad
         return alumno
 
-    def cargar_nota(self, padron, nota) -> Alumno:
+    def cargar_nota(self, padron: int, nota: int) -> Alumno:
         alumno = self.find(padron)
         alumno.notas.append(nota)
         return alumno
