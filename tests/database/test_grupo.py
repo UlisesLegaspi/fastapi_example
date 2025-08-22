@@ -5,7 +5,6 @@ from database.grupo import DBGrupos
 from models.alumno import Alumno
 from models.grupo import Grupo
 
-# Sample data
 juan = Alumno(padron=1, nombre="Juan", apellido="Perez", edad=20)
 manuelin = Alumno(padron=2, nombre="Manuelin", apellido="Equis", edad=21)
 
