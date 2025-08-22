@@ -4,7 +4,6 @@ from dependencies.dependencies import DBGruposDep
 from models.alumno import Error
 from models.public import GrupoBase, GrupoFull
 
-
 router = APIRouter()
 
 

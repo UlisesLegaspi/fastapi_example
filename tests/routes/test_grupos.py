@@ -1,14 +1,13 @@
-from fastapi.testclient import TestClient
 from unittest.mock import MagicMock
 
 import pytest
+from fastapi.testclient import TestClient
 
 from database.grupo import DBGrupos
 from dependencies.dependencies import get_database_grupos
 from main import app
 from models.alumno import Alumno
 from models.grupo import Grupo
-
 
 mock_db = MagicMock(DBGrupos)
 app.dependency_overrides[get_database_grupos] = lambda: mock_db

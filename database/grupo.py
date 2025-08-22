@@ -1,7 +1,7 @@
 from fastapi import HTTPException, status
 
-from models.grupo import Grupo
 from models.alumno import Alumno
+from models.grupo import Grupo
 
 
 class DBGrupos:

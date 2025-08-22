@@ -1,5 +1,5 @@
-from fastapi import HTTPException
 import pytest
+from fastapi import HTTPException
 
 from database.alumno import DBAlumnos
 from models.alumno import Alumno, AlumnoUpsert

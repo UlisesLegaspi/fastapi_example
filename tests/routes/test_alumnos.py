@@ -1,7 +1,7 @@
-from fastapi.testclient import TestClient
 from unittest.mock import MagicMock
 
 import pytest
+from fastapi.testclient import TestClient
 
 from database.alumno import DBAlumnos
 from dependencies.dependencies import get_database_alumnos

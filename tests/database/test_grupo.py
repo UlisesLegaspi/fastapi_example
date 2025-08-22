@@ -2,8 +2,8 @@ import pytest
 from fastapi import HTTPException
 
 from database.grupo import DBGrupos
-from models.grupo import Grupo
 from models.alumno import Alumno
+from models.grupo import Grupo
 
 # Sample data
 juan = Alumno(padron=1, nombre="Juan", apellido="Perez", edad=20)

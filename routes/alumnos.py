@@ -1,7 +1,7 @@
 from fastapi import APIRouter, status
 
-from models.alumno import AlumnoUpsert, Error
 from dependencies.dependencies import DBAlumnosDep
+from models.alumno import AlumnoUpsert, Error
 from models.public import AlumnoBase, AlumnoFull
 
 router = APIRouter()
