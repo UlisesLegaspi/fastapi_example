@@ -8,7 +8,7 @@ router = APIRouter()
 
 
 @router.get("/")
-def list(session: SessionDep, db: DatabaseDep, limit: int | None = None, offset: int | None) -> list[Alumno]:
+def list(session: SessionDep, db: DatabaseDep, limit: int | None = None, offset: int | None = None) -> list[Alumno]:
     return db.list(session, limit, offset)
 
 
