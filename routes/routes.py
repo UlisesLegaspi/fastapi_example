@@ -1,6 +1,5 @@
 from fastapi import APIRouter
 
-from database.database import Database
 from routes import alumnos
 
 api_router = APIRouter()

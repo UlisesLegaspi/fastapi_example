@@ -1,6 +1,5 @@
 from fastapi import HTTPException, status
 
-
 from models.models import Alumno, AlumnoUpsert
 
 
